@@ -1,0 +1,5 @@
+### GET request to example server
+GET https://examples.http-client.intellij.net/get
+    ?generated-in=IntelliJ IDEA
+
+###curl.exe -i -X DELETE http://localhost:4000/games/123e4567-e89b-12d3-a456-426614174004

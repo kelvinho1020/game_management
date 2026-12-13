@@ -1,0 +1,13 @@
+### GET request to example server
+POST http://localhost:4000/games
+Content-Type: application/json
+
+{
+  "title": "persona 5",
+  "played": "true",
+  "score": 5,
+  "comment": "god"
+}
+
+###
+## curl.exe -X POST http://localhost:4000/games -H "Content-Type: application/json" -d '{"title":"persona 5","played":true,"score":5,"comment":"god"}'
