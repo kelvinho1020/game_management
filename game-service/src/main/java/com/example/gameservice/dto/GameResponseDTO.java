@@ -10,6 +10,8 @@ public class GameResponseDTO {
     private String comment;
     private Boolean played;
     private LocalDateTime updatedDate;
+    // only filled in GET /games/{id}, comes from playtime-service via gRPC
+    private Integer playtimeMinutes;
     // no need to return
     // private LocalDate addedDate;
 
@@ -59,5 +61,13 @@ public class GameResponseDTO {
 
     public void setUpdatedDate(LocalDateTime updatedDate) {
         this.updatedDate = updatedDate;
+    }
+
+    public Integer getPlaytimeMinutes() {
+        return playtimeMinutes;
+    }
+
+    public void setPlaytimeMinutes(Integer playtimeMinutes) {
+        this.playtimeMinutes = playtimeMinutes;
     }
 }

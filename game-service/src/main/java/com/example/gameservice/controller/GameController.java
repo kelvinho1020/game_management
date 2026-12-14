@@ -30,6 +30,13 @@ public class GameController {
         return ResponseEntity.ok().body(games);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<GameResponseDTO> getGame(@PathVariable UUID id) {
+        GameResponseDTO game = gameService.getGame(id);
+
+        return ResponseEntity.ok().body(game);
+    }
+
     @PostMapping
     public ResponseEntity<GameResponseDTO> createGame(
             @Validated({Default.class, CreateGameValidationGroup.class}) @RequestBody GameRequestDTO gameRequestDTO) {

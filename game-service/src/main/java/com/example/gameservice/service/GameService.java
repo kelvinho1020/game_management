@@ -4,10 +4,13 @@ import com.example.gameservice.dto.GameRequestDTO;
 import com.example.gameservice.dto.GameResponseDTO;
 import com.example.gameservice.exception.GameNotFoundException;
 import com.example.gameservice.exception.TitleAlreadyExistsException;
+import com.example.gameservice.grpc.PlaytimeServiceGrpcClient;
+import com.example.gameservice.kafka.KafkaProducer;
 import com.example.gameservice.mapper.GameMapper;
 import com.example.gameservice.model.Game;
 import com.example.gameservice.repository.GameRepository;
 import org.springframework.stereotype.Service;
+import playtime.GetPlaytimeResponse;
 
 import java.util.List;
 import java.util.UUID;
@@ -15,10 +18,18 @@ import java.util.UUID;
 @Service
 public class GameService {
     private final GameRepository gameRepository;
+    private final PlaytimeServiceGrpcClient playtimeServiceGrpcClient;
+    private final KafkaProducer kafkaProducer;
 
     // dependency injections
-    public GameService(GameRepository gameRepository) {
+    public GameService(
+            GameRepository gameRepository,
+            PlaytimeServiceGrpcClient playtimeServiceGrpcClient,
+            KafkaProducer kafkaProducer
+    ) {
         this.gameRepository = gameRepository;
+        this.playtimeServiceGrpcClient = playtimeServiceGrpcClient;
+        this.kafkaProducer = kafkaProducer;
     }
 
     public List<GameResponseDTO> getGames() {
@@ -35,6 +46,8 @@ public class GameService {
         }
 
         Game newGame = gameRepository.save(GameMapper.toModel(gameRequestDTO));
+
+        kafkaProducer.sendEvent(newGame);
         return GameMapper.toDTO(newGame);
     }
 
@@ -59,5 +72,17 @@ public class GameService {
 
     public void deleteGame(UUID id) {
         gameRepository.deleteById((id));
+    }
+
+    // Game detail = game data from our DB + playtime from playtime-service (gRPC)
+    public GameResponseDTO getGame(UUID id) {
+        Game game = gameRepository.findById(id)
+                .orElseThrow(() -> new GameNotFoundException("Game not found with ID: " + id));
+
+        GetPlaytimeResponse response = playtimeServiceGrpcClient.getPlaytimeRecord(game.getId().toString());
+
+        GameResponseDTO dto = GameMapper.toDTO(game);
+        dto.setPlaytimeMinutes(response.getMinutes());
+        return dto;
     }
 }

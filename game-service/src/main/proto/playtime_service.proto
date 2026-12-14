@@ -5,6 +5,7 @@ option java_package = "playtime";
 
 service PlaytimeService {
   rpc CreatePlaytimeRecord (PlaytimeRequest) returns (PlaytimeResponse);
+  rpc GetPlaytimeRecord (GetPlaytimeRequest) returns (GetPlaytimeResponse);
 }
 
 message PlaytimeRequest {
@@ -15,5 +16,14 @@ message PlaytimeRequest {
 message PlaytimeResponse {
   string recordId = 1;
   string status = 2;
+}
+
+message GetPlaytimeRequest {
+  string gameId = 1;
+}
+
+message GetPlaytimeResponse {
+  string gameId = 1;
+  int32 minutes = 2;
 }
 

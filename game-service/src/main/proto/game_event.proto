@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package game.events;
+option java_multiple_files = true;
+
+message GameEvent {
+  string gameId = 1;
+  string title = 2;
+  bool played = 3;
+  string event_type = 4;
+}
