@@ -4,6 +4,8 @@ import io.grpc.stub.StreamObserver;
 import net.devh.boot.grpc.server.service.GrpcService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import playtime.GetPlaytimeRequest;
+import playtime.GetPlaytimeResponse;
 import playtime.PlaytimeResponse;
 import playtime.PlaytimeServiceGrpc;
 
@@ -25,5 +27,20 @@ public class PlaytimeGrpcService extends PlaytimeServiceGrpc.PlaytimeServiceImpl
 
         responseObserve.onNext(response);
         responseObserve.onCompleted();
+    }
+
+    @Override
+    public void getPlaytimeRecord(
+            GetPlaytimeRequest getPlaytimeRequest, StreamObserver<GetPlaytimeResponse> responseObserver
+    ) {
+        log.info("getPlaytimeRecord {}", getPlaytimeRequest.toString());
+
+        GetPlaytimeResponse response = GetPlaytimeResponse.newBuilder()
+                .setGameId(getPlaytimeRequest.getGameId())
+                .setMinutes(120)
+                .build();
+
+        responseObserver.onNext(response);
+        responseObserver.onCompleted();
     }
 }
