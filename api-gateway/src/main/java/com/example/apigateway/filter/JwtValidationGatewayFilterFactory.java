@@ -5,6 +5,7 @@ import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -34,7 +35,16 @@ public class JwtValidationGatewayFilterFactory extends AbstractGatewayFilterFact
                     .header(HttpHeaders.AUTHORIZATION, token)
                     .retrieve()
                     .toBodilessEntity()
-                    .then(chain.filter(exchange));
+                    .flatMap(response -> {
+                        String userId = response.getHeaders().getFirst("X-User-Id");
+
+                        // set() replaces any X-User-Id the client sent, so nobody can fake another user
+                        ServerHttpRequest request = exchange.getRequest().mutate()
+                                .headers(headers -> headers.set("X-User-Id", userId))
+                                .build();
+
+                        return chain.filter(exchange.mutate().request(request).build());
+                    });
         };
     }
 }
