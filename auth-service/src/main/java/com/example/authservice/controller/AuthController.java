@@ -41,8 +41,13 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        return authService.validateToken(authHeader.substring(7))
-                ? ResponseEntity.ok().build()
-                : ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        Optional<String> userId = authService.validateToken(authHeader.substring(7));
+
+        if (userId.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        // api-gateway reads this header and passes it to the other services
+        return ResponseEntity.ok().header("X-User-Id", userId.get()).build();
     }
 }

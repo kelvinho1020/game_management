@@ -25,17 +25,17 @@ public class AuthService {
     public Optional<String> authenticate(LoginRequestDTO loginRequestDTO) {
         Optional<String> token = userService.findByEmail(loginRequestDTO.getEmail())
                 .filter(u -> passwordEncoder.matches(loginRequestDTO.getPassword(), u.getPassword()))
-                .map(u -> jwtUtil.generateToken(u.getEmail(), u.getRole()));
+                .map(u -> jwtUtil.generateToken(u.getId().toString(), u.getEmail(), u.getRole()));
 
         return token;
     }
 
-    public boolean validateToken(String token) {
+    // Returns the userId when the token is valid, otherwise empty
+    public Optional<String> validateToken(String token) {
         try {
-            jwtUtil.validateToken(token);
-            return true;
+            return Optional.of(jwtUtil.validateToken(token));
         } catch (JwtException e) {
-            return false;
+            return Optional.empty();
         }
     }
 }

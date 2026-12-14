@@ -25,9 +25,10 @@ public class JwtUtil {
         this.secretKey = Keys.hmacShaKeyFor(keyBytes);
     }
 
-    public String generateToken(String email, String role) {
+    public String generateToken(String userId, String email, String role) {
         return Jwts.builder()
                 .subject(email)
+                .claim("userId", userId)
                 .claim("role", role)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 10)) // 10 hours
@@ -35,12 +36,19 @@ public class JwtUtil {
                 .compact();
     }
 
-    public boolean validateToken(String token) {
+    // Returns the userId inside the token. Throws JwtException if the token is invalid
+    public String validateToken(String token) {
         try {
-            Jwts.parser().verifyWith((SecretKey) secretKey)
+            String userId = Jwts.parser().verifyWith((SecretKey) secretKey)
                     .build()
-                    .parseSignedClaims(token);
-            return true;
+                    .parseSignedClaims(token)
+                    .getPayload()
+                    .get("userId", String.class);
+
+            if (userId == null) {
+                throw new JwtException("Token has no userId");
+            }
+            return userId;
         } catch (SignatureException e) {
             throw new JwtException("Invalid JWT signature");
         } catch (JwtException e) {
