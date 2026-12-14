@@ -16,6 +16,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/games") // http://localhost:4000/games
+// Every endpoint needs the X-User-Id header. api-gateway adds it after checking the JWT
 public class GameController {
     private final GameService gameService;
 
@@ -24,38 +25,40 @@ public class GameController {
     }
 
     @GetMapping
-    public ResponseEntity<List<GameResponseDTO>> getGames() {
-        List<GameResponseDTO> games = gameService.getGames();
+    public ResponseEntity<List<GameResponseDTO>> getGames(@RequestHeader("X-User-Id") UUID userId) {
+        List<GameResponseDTO> games = gameService.getGames(userId);
 
         return ResponseEntity.ok().body(games);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<GameResponseDTO> getGame(@PathVariable UUID id) {
-        GameResponseDTO game = gameService.getGame(id);
+    public ResponseEntity<GameResponseDTO> getGame(@RequestHeader("X-User-Id") UUID userId, @PathVariable UUID id) {
+        GameResponseDTO game = gameService.getGame(userId, id);
 
         return ResponseEntity.ok().body(game);
     }
 
     @PostMapping
     public ResponseEntity<GameResponseDTO> createGame(
+            @RequestHeader("X-User-Id") UUID userId,
             @Validated({Default.class, CreateGameValidationGroup.class}) @RequestBody GameRequestDTO gameRequestDTO) {
-        GameResponseDTO gameResponseDTO = gameService.createGame(gameRequestDTO);
+        GameResponseDTO gameResponseDTO = gameService.createGame(userId, gameRequestDTO);
 
         return ResponseEntity.ok().body(gameResponseDTO);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<GameResponseDTO> updateGame(
+            @RequestHeader("X-User-Id") UUID userId,
             @PathVariable UUID id, @Validated({Default.class}) @RequestBody GameRequestDTO gameRequestDTO) {
-        GameResponseDTO gameResponseDTO = gameService.updateGame(id, gameRequestDTO);
+        GameResponseDTO gameResponseDTO = gameService.updateGame(userId, id, gameRequestDTO);
 
         return ResponseEntity.ok().body(gameResponseDTO);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteGame(@PathVariable UUID id) {
-        gameService.deleteGame(id);
+    public ResponseEntity<Void> deleteGame(@RequestHeader("X-User-Id") UUID userId, @PathVariable UUID id) {
+        gameService.deleteGame(userId, id);
         return ResponseEntity.noContent().build();
     }
 }

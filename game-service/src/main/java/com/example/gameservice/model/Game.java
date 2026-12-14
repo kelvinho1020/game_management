@@ -22,8 +22,12 @@ public class Game {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
+    // Owner of this game. The user lives in auth-service's DB, so no foreign key
     @NotNull
-    @Column(unique = true)
+    private UUID userId;
+
+    // Not unique on its own anymore: two users can both have "Zelda"
+    @NotNull
     private String title;
 
     @NotNull
@@ -48,6 +52,14 @@ public class Game {
 
     public void setId(UUID id) {
         this.id = id;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public void setUserId(UUID userId) {
+        this.userId = userId;
     }
 
     public String getTitle() {
