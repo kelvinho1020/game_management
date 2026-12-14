@@ -1,0 +1,17 @@
+<div class="page">
+  <form class="card" (ngSubmit)="onSubmit()">
+    <h1>Game Management</h1>
+
+    <label>
+      <span>Email</span>
+      <input type="email" name="email" [(ngModel)]="email" required />
+    </label>
+
+    <label>
+      <span>Password</span>
+      <input type="password" name="password" [(ngModel)]="password" required />
+    </label>
+
+    <button class="primary" type="submit">Login</button>
+  </form>
+</div>

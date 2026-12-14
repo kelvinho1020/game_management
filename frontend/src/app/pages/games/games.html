@@ -1,0 +1,69 @@
+<header>
+  <h1>My Games</h1>
+  <button (click)="logout()">Logout</button>
+</header>
+
+<main>
+  <div class="toolbar">
+    <span>{{ games().length }} games</span>
+    <button class="primary" (click)="openAdd()">+ Add game</button>
+  </div>
+
+  @if (showForm()) {
+    <form class="card" (ngSubmit)="save()">
+      <h2>{{ editingId === null ? 'Add game' : 'Edit game' }}</h2>
+
+      <label>
+        <span>Title</span>
+        <input name="title" [(ngModel)]="form.title" required maxlength="100" />
+      </label>
+
+      <label class="inline">
+        <input type="checkbox" name="played" [(ngModel)]="form.played" />
+        Played
+      </label>
+
+      <label>
+        <span>Score (0-5)</span>
+        <input type="number" name="score" [(ngModel)]="form.score" min="0" max="5" />
+      </label>
+
+      <label>
+        <span>Comment</span>
+        <textarea name="comment" [(ngModel)]="form.comment" maxlength="255" rows="3"></textarea>
+      </label>
+
+      <div class="actions">
+        <button type="button" (click)="showForm.set(false)">Cancel</button>
+        <button class="primary" type="submit">Save</button>
+      </div>
+    </form>
+  }
+
+  <div class="list">
+    @for (game of games(); track game.id) {
+      <div class="card game">
+        <div class="info">
+          <div class="title">{{ game.title }}</div>
+          <div class="meta">
+            <span class="badge" [class.done]="game.played">
+              {{ game.played ? 'Played' : 'Not played' }}
+            </span>
+            <span>Score: {{ game.score ?? '-' }}</span>
+            <span>Updated: {{ game.updatedDate.slice(0, 10) }}</span>
+          </div>
+          @if (game.comment) {
+            <p class="comment">{{ game.comment }}</p>
+          }
+        </div>
+
+        <div class="row-actions">
+          <button (click)="openEdit(game)">Edit</button>
+          <button class="danger" (click)="remove(game)">Delete</button>
+        </div>
+      </div>
+    } @empty {
+      <p>No games yet.</p>
+    }
+  </div>
+</main>
