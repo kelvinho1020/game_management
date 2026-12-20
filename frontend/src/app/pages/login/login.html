@@ -12,6 +12,12 @@
       <input type="password" name="password" [(ngModel)]="password" required />
     </label>
 
-    <button class="primary" type="submit">Login</button>
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button class="primary" type="submit" [disabled]="loading()">
+      {{ loading() ? 'Logging in...' : 'Login' }}
+    </button>
   </form>
 </div>

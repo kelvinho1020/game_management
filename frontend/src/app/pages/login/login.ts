@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -11,11 +12,24 @@ import { Router } from '@angular/router';
 export class Login {
   email = 'testuser@test.com';
   password = '';
+  loading = signal(false);
+  error = signal('');
 
-  constructor(private router: Router) {}
+  constructor(
+    private auth: AuthService,
+    private router: Router,
+  ) {}
 
-  // UI only for now: later this will call POST /auth/login
   onSubmit() {
-    this.router.navigate(['/games']);
+    this.loading.set(true);
+    this.error.set('');
+
+    this.auth.login(this.email, this.password).subscribe({
+      next: () => this.router.navigate(['/games']),
+      error: (err) => {
+        this.loading.set(false);
+        this.error.set(err.status === 401 ? 'Wrong email or password' : 'Login failed, is the backend running?');
+      },
+    });
   }
 }

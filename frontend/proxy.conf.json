@@ -1,0 +1,10 @@
+{
+  "/auth": {
+    "target": "http://localhost:4004",
+    "secure": false
+  },
+  "/api": {
+    "target": "http://localhost:4004",
+    "secure": false
+  }
+}

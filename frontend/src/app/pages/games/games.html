@@ -9,6 +9,10 @@
     <button class="primary" (click)="openAdd()">+ Add game</button>
   </div>
 
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
   @if (showForm()) {
     <form class="card" (ngSubmit)="save()">
       <h2>{{ editingId === null ? 'Add game' : 'Edit game' }}</h2>
@@ -35,35 +39,45 @@
 
       <div class="actions">
         <button type="button" (click)="showForm.set(false)">Cancel</button>
-        <button class="primary" type="submit">Save</button>
+        <button class="primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Saving...' : 'Save' }}
+        </button>
       </div>
     </form>
   }
 
-  <div class="list">
-    @for (game of games(); track game.id) {
-      <div class="card game">
-        <div class="info">
-          <div class="title">{{ game.title }}</div>
-          <div class="meta">
-            <span class="badge" [class.done]="game.played">
-              {{ game.played ? 'Played' : 'Not played' }}
-            </span>
-            <span>Score: {{ game.score ?? '-' }}</span>
-            <span>Updated: {{ game.updatedDate.slice(0, 10) }}</span>
+  @if (loading()) {
+    <p>Loading...</p>
+  } @else {
+    <div class="list">
+      @for (game of games(); track game.id) {
+        <div class="card game">
+          <div class="info">
+            <div class="title">{{ game.title }}</div>
+            <div class="meta">
+              <span class="badge" [class.done]="game.played">
+                {{ game.played ? 'Played' : 'Not played' }}
+              </span>
+              <span>Score: {{ game.score ?? '-' }}</span>
+              <span>Updated: {{ game.updatedDate?.slice(0, 10) ?? '-' }}</span>
+              @if (game.id in playtime()) {
+                <span>Playtime: {{ playtime()[game.id] ?? '-' }} min</span>
+              }
+            </div>
+            @if (game.comment) {
+              <p class="comment">{{ game.comment }}</p>
+            }
           </div>
-          @if (game.comment) {
-            <p class="comment">{{ game.comment }}</p>
-          }
-        </div>
 
-        <div class="row-actions">
-          <button (click)="openEdit(game)">Edit</button>
-          <button class="danger" (click)="remove(game)">Delete</button>
+          <div class="row-actions">
+            <button (click)="showPlaytime(game)">Playtime</button>
+            <button (click)="openEdit(game)">Edit</button>
+            <button class="danger" (click)="remove(game)">Delete</button>
+          </div>
         </div>
-      </div>
-    } @empty {
-      <p>No games yet.</p>
-    }
-  </div>
+      } @empty {
+        <p>No games yet.</p>
+      }
+    </div>
+  }
 </main>
